@@ -1,0 +1,7 @@
+# macOS
+.DS_Store
+
+# Large lookup tables (>100 MB GitHub limit)
+p1Table.txt
+p1Table11.txt
+symTableFlipUDSlice.txt

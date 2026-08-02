@@ -1,0 +1,62 @@
+r
+
+U: white   green   green   green   green   green   white   white   
+D: yellow  blue    blue    blue    blue    blue    yellow  yellow  
+B: white   white   blue    blue    blue    white   white   white   
+L: orange  orange  orange  orange  orange  orange  orange  orange  
+F: green   yellow  yellow  yellow  yellow  yellow  green   green   
+R: red     red     red     red     red     red     red     red     
+
+C: {green, blue, white, orange, yellow, red}
+
+
+
+D F2 E' r2 d D2 R' M' z2 M' b' x d' B2 M' B R D' E2 u 
+
+U: white   yellow  orange  orange  yellow  green   blue    yellow
+D: white   green   red     orange  red     blue    red     white
+B: blue    green   orange  red     green   red     yellow  orange
+L: green   blue    yellow  red     blue    red     white   green
+F: orange  orange  green   blue    yellow  white   red     yellow
+R: orange  white   white   yellow  blue    blue    green   white
+
+C: {white, yellow, orange, green, red, blue}
+
+
+
+L' B F U B2 L2 D' U F' R L U2 B' L F L' U' B2 F' B' 
+
+U: red     white   blue    yellow  blue    blue    green   green
+D: orange  red     orange  blue    yellow  orange  green   blue
+B: red     green   yellow  yellow  white   yellow  red     orange
+L: blue    red     orange  blue    yellow  red     red     green
+F: yellow  orange  orange  green   white   white   blue    yellow
+R: white   red     white   white   green   white   green   orange
+
+C: {white, yellow, blue, orange, green, red}
+
+
+
+x z2 x' y x z2 x y2 z2 y2 x' z' x2 y2 z y2 x2 y2 x z2 
+
+U: white   white   white   white   white   white   white   white
+D: yellow  yellow  yellow  yellow  yellow  yellow  yellow  yellow
+B: red     red     red     red     red     red     red     red  
+L: blue    blue    blue    blue    blue    blue    blue    blue
+F: orange  orange  orange  orange  orange  orange  orange  orange
+R: green   green   green   green   green   green   green   green
+
+C: {white, yellow, red, blue, orange, green}
+
+
+
+f2 u' r2 b' d2 f r' d b' f2
+
+U: red     white   yellow  white   yellow  yellow  yellow  blue
+D: red     red     white   yellow  red     white   blue    orange
+B: blue    blue    yellow  yellow  white   red     white   yellow
+L: blue    orange  red     red     white   white   orange  blue
+F: green   green   green   green   green   blue    blue    green
+R: orange  green   orange  orange  green   red     orange  orange
+
+C: {white, yellow, blue, orange, green, red}
