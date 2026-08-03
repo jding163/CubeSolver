@@ -5,3 +5,20 @@
 p1Table.txt
 p1Table11.txt
 symTableFlipUDSlice.txt
+
+# Maven build output
+target/
+
+# Eclipse metadata (replaced by Maven)
+.classpath
+.project
+.settings/
+
+# VS Code settings (optional — uncomment if you don’t want to share workspace settings)
+# .vscode/
+
+# Compiled Java files (now built to target/)
+*.class
+
+# Eclipse/IDEA backup files
+*.bak
