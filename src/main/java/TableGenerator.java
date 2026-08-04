@@ -59,7 +59,6 @@ public class TableGenerator {
     HashMap<Integer,Integer> classFlipUDSliceMoves;
     HashMap<Integer,Integer> classFlipUDSliceIndex = new HashMap<Integer,Integer>();
 
-    BufferedWriter altWriter;
     BufferedWriter testWriter;
 
     public TableGenerator(boolean empty) {
@@ -617,7 +616,6 @@ public class TableGenerator {
     }
 
     public int[] genTableP1(int depth) throws IOException {
-        //altWriter = new BufferedWriter(new FileWriter("alt1.txt", false));
         c = new Cube();
         int[]table = new int[2187*64430];
         Arrays.fill(table,-1);
@@ -672,11 +670,7 @@ public class TableGenerator {
         for (int i = 0; i < counts.length; i++) {
             System.out.println("Count " + i + ": " + counts[i]);
         }
-//        
-//        System.out.println("Count11: "+count11);
-//        System.out.println("Count12: "+count12);
 
-        //altWriter.close();
         return table;
 
     }
@@ -943,11 +937,8 @@ public class TableGenerator {
             return count;
         }
         for (int i = 0; i < G1.length;i++) {
-            //String move = G1[i];
             int co = moveTableCO[prevCO][i];
             int eo = moveTableEO[prevEO][i];
-            //            if (co == 1000 && eo == 1500)
-            //                co+=0;
             int val = table[co][eo];
             if (val == index+1 || val==-1) {
                 count = genCOEOTableHelper(maxLength, index+1, count, co, eo, table);
@@ -1149,13 +1140,13 @@ public class TableGenerator {
     public int[][] genMoveTableUDSliceSorted() {
         int [][] table = new int[11880][18];
         for (int i = 0; i < 11880;i++) {
-            c.setUDSliceSorted(i); //
+            c.setUDSliceSorted(i); 
 
             for (int j = 0; j < 18; j++) {
                 String move = G1[j];
                 c.move(move);
-                int newUDSlice = c.getUDSliceSorted(); //
-                table[i][j] = newUDSlice; //
+                int newUDSlice = c.getUDSliceSorted(); 
+                table[i][j] = newUDSlice; 
                 if (j%3==0) {
                     c.move(G1[j+1]);
                 }
@@ -1365,12 +1356,6 @@ public class TableGenerator {
                 }
             }
         }
-        //        for (int i = 0; i < 16;i++) {
-        //            for (int j = 0; j <18;j++) {
-        //                System.out.print(table[i][j] + " ");
-        //            }
-        //            System.out.println();
-        //        }
         return table;
     }
 

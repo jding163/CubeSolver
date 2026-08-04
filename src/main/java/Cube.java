@@ -74,11 +74,6 @@ public class Cube
 
     public Cube()
     {
-        //        for (int i = 0; i < 6; i++)
-        //        {
-        //            for (int j = 0; j < 8; j++)
-        //                facesString[i][j] = "";
-        //        }
         processFacesInt(false);
         for (int i = 0 ; i < 8; i++) {
             corners[i] = new Corner(i,0);
@@ -100,16 +95,6 @@ public class Cube
     }
 
     // equal from a fixed orientation
-//    public boolean isEqual(Cube c) {
-//        for (int i = 0; i < centers.length - 1; i++) {
-//            if (this.centers[i] != c.centers[i])
-//                return false;
-//            if (this.faces[i] != c.faces[i])
-//                return false;
-//        }
-//        return true;
-//    }
-    
     public boolean isEqual(Cube other) {
         for (int i = 0; i < corners.length;i++) {
             if (!corners[i].equals(other.corners[i]))
@@ -146,36 +131,6 @@ public class Cube
 
     public boolean isSolved()
     {
-//        for (int i = 0; i < 5; i++) {
-//            switch(centers[i]) {
-//                case 0:
-//                    if (faces[i] != U)
-//                        return false;
-//                    break;
-//                case 1:
-//                    if (faces[i] != D)
-//                        return false;
-//                    break;
-//                case 2:
-//                    if (faces[i] != B)
-//                        return false;
-//                    break;
-//                case 3:
-//                    if (faces[i] != L)
-//                        return false;
-//                    break;
-//                case 4:
-//                    if (faces[i] != F)
-//                        return false;
-//                    break;
-//                case 5:
-//                    if (faces[i] != R)
-//                        return false;
-//                    break;
-//            }
-//        }
-//        return true;
-        
         if(getCO()==0 && getFlipUDSlice()==0 && getEP()==0 && getCP()==0)
             return true;
         return false;

@@ -703,20 +703,6 @@ public class Notation
         int[] movesInt = {17, 2, 14, 9, 17, 10, 6, 13, 10, 1};
         for(int i = 0;i<10;i++) {
             System.out.println(n.genScramble(true, false, false, false, 25, false));
-            //System.out.println(n.genScrambleEO(20));
         }
-        //        for(int i = 0;i < 20; i++)
-        //            System.out.println(n.genScramble(false, true, true, true, 20, false));
-        //System.out.println(n.rotateDimension("B2 R2 F2 D B2 D' U F' D' R'", 'z'));
-        //System.out.println(Arrays.toString(Notation.movesStringToInt(moves)));
-//        System.out.println(Arrays.toString(Notation.movesIntToString(movesInt)));
-//        System.out.println(Arrays.toString(Notation.movesIntToString
-//                (Notation.reverseMoves(movesInt))));
-        
-//        String seqNoSpace = "DULDULDDLFUBDRFBBRRRDDFBURLFUURDLRBUFLBLLFBBLDFRRBFFUU";
-//        System.out.println(seqNoSpace.replace("", " ").trim());
-        
-        
-
     }
 }

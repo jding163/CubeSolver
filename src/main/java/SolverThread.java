@@ -57,7 +57,6 @@ public class SolverThread extends Thread{
         try {
             s = new Solver(true);
         } catch (IOException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         SolverThread [] solvers = new SolverThread[6];

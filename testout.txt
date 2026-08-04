@@ -1,8 +1,0 @@
-U: white   yellow  orange  orange  yellow  green   blue    yellow  
-D: white   green   red     orange  red     blue    red     white   
-B: blue    green   orange  red     green   red     yellow  orange  
-L: green   blue    yellow  red     blue    red     white   green   
-F: orange  orange  green   blue    yellow  white   red     yellow  
-R: orange  white   white   yellow  blue    blue    green   white   
-
-C: {white, yellow, orange, green, red, blue}

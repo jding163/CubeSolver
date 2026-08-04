@@ -8,7 +8,6 @@ public class Edge {
     public Edge(int piece, int orientation) {
         setPiece(piece);
         this.orientation = orientation;
-        
     }
 
     public String getName() {
@@ -63,7 +62,6 @@ public class Edge {
                 setName("br");
                 break;
         }
-        
     }
 
     public void addOrientation(int i) {
