@@ -96,7 +96,7 @@ public class TableGenerator {
         moveTableCPp2=genMoveTableCPp2();
         moveTableUDSlice=genMoveTableUDSlice();
         moveTableEPud=genMoveTableEPud();
-        moveTableEPud=genMoveTableEPe();
+        moveTableEPe=genMoveTableEPe();
         symTableCO=genSymTableCO();
         symTableFlipUDSlice=readSymTableFlipUDSlice();
         symMove=genSymMove();
@@ -352,7 +352,6 @@ public class TableGenerator {
                 //                    sb.append(": " + prevCoord+ "\n");
                 //                    testWriter.append(sb.toString());
             }
-
         }
         else {
             for (int i = 0;i<18;i++) {
@@ -390,40 +389,11 @@ public class TableGenerator {
                                 co = symTableCO[co][sym];
                                 int ecIndex = hsIndex.get(state);
                                 int coord = 2187*ecIndex + co;
-                                if(coord==5702324)
-                                    coord+=0;
-                                if(coord==9536)
-                                    coord+=0;
                                 coords.add(coord);
                             }
                         }
                     }
                 }
-                //                int state = 0;
-                //                for (int j = 0; j < index+1;j++) {
-                //                    state = moveTableFlipUDSlice[state][movesInt[j]];
-                //                }
-                //                if(hsIndex.containsKey(state)){
-                //                    for(int f2 = 0; f2<2;f2++) {
-                //                        for(int u4 = 0;u4<4;u4++) {
-                //                            for(int rl = 0; rl<2;rl++) {
-                //                                int sym = 8*f2+2*u4+rl;
-                //                                int symInv = symInverse[sym];
-                //                                co=0;
-                //                                co = symTableCO[co][symInv];
-                //                                for (int j = 0; j < index+1;j++) {
-                //                                    co = moveTableCO[co][movesInt[j]];
-                //                                }
-                //                                co = symTableCO[co][sym];
-                //                                int ecIndex = hsIndex.get(state);
-                //                                int coord = 2187*ecIndex + co;
-                //                                if(coord==134173)
-                //                                    coord+=0;
-                //                                coords.add(coord);
-                //                            }
-                //                        }
-                //                    }
-                //                }
                 for (int coord:coords) {
                     if((!symCoords.containsKey(coord) || symCoords.get(coord)==index+1)
                             && !visited.contains(coord)
@@ -679,7 +649,7 @@ public class TableGenerator {
             boolean[] visited, int prevFlipUDSlice, int prevCO, int prevCoord) throws IOException {
 
         //        if(prevCoord!=(prevFlipUDSlice/16)*2187+prevCO)
-        //            System.out.println("fuck");
+        //            System.out.println("error");
 
         if(index==depth) {
             if(table[prevCoord] == -1) {
@@ -1736,7 +1706,7 @@ public class TableGenerator {
     
     public boolean checkMapEquality(HashMap<Integer,HashSet<Integer>> m) {
         if (!m.keySet().equals(moveTableFlipUDSliceRepAlts.keySet())) {
-            System.out.println("fuck");
+            System.out.println("error");
             return false;
         }
         for (Entry<Integer, HashSet<Integer>> entry : moveTableFlipUDSliceRepAlts.entrySet()) {
@@ -1746,13 +1716,13 @@ public class TableGenerator {
             HashSet<Integer> altvalue = m.get(key);
             for (int sym : value) {
                 if(!altvalue.contains(sym)) {
-                    System.out.println("fuck");
+                    System.out.println("error");
                     return false;
                 }
             }
             for (int sym : altvalue) {
                 if(!value.contains(sym)) {
-                    System.out.println("fuck");
+                    System.out.println("error");
                     return false;
                 }
             }
@@ -1764,13 +1734,13 @@ public class TableGenerator {
             HashSet<Integer> altvalue = moveTableFlipUDSliceRepAlts.get(key);
             for (int sym : value) {
                 if(!altvalue.contains(sym)) {
-                    System.out.println("fuck");
+                    System.out.println("error");
                     return false;
                 }
             }
             for (int sym : altvalue) {
                 if(!value.contains(sym)) {
-                    System.out.println("fuck");
+                    System.out.println("error");
                     return false;
                 }
             }
