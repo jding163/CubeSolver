@@ -1904,5 +1904,23 @@ public class TableGenerator {
                 + " without=" + sumWithout);
         System.out.println(diffs == 0 ? "RESULT: Tables are identical -> block appears correct for this depth."
                                        : "RESULT: Tables differ -> block is NOT a safe symmetry reduction.");
+        //        BufferedWriter writer = new 
+        //                BufferedWriter(new FileWriter("p1Table11.txt", false));
+        BufferedWriter writer = new BufferedWriter(new FileWriter("p1Table12.txt", false));
+        StringBuilder sb = new StringBuilder();
+        int count12 = 0;
+        for(int i =0; i < tableWith.length;i++) {
+            
+            if (tableWith[i] == -1){
+                count12+=1;
+                sb.append(i + ",");
+            }
+            
+        }
+        System.out.println(count12);
+        int last = sb.length() - 1;
+        sb.replace(last, last + 1, "");
+        writer.append(sb.toString());
+        writer.close();
     }
 }
