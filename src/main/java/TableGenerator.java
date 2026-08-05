@@ -14,8 +14,8 @@ import java.util.Map.Entry;
 
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
-
 public class TableGenerator {
+    
     Cube c = new Cube();
 
     String[] G1 = {"R", "R'", "R2", "L", "L'", "L2", 
@@ -24,11 +24,11 @@ public class TableGenerator {
     String[] G2fb = {"U2", "D2", "R2", "L2", "F", "F'", "F2", "B", "B'", "B2"};
     String[] G2rl = {"U2", "D2", "R", "R'", "R2", "L", "L'", "L2", "F2", "B2"};
     String[] G2all = {"U2","D2","R2","L2","F2","B2"};
+    static int[] p1TableCount = {1,1,5,44,487,5841,68364,776568,7950748,52098876,76236234,3771112,129}
     String [][] twoMovers = new String[243][2];
     HashSet<String> udSet = new HashSet<String>(Arrays.asList(G2));
     HashSet<String> fbSet = new HashSet<String>(Arrays.asList(G2fb));
     HashSet<String> rlSet = new HashSet<String>(Arrays.asList(G2rl));
-    Transition t = new Transition();
 
     int [][]moveTableEO;
     int [][]moveTableCO;
@@ -53,6 +53,7 @@ public class TableGenerator {
 
     long tableTime;
 
+    private boolean useSymReduction = true;
 
 
     int[] classFlipUDSliceTable = new int[64430];
@@ -522,8 +523,6 @@ public class TableGenerator {
             for (int u4 = 0; u4<4;u4++) {
                 for (int rl = 0; rl<2;rl++) {
                     int state = applyConj(moves,len,f2,u4,rl);
-                    if(state == 232917)
-                        state+=0;
 
                     min = Math.min(min, state);
                     if(min==state) {
@@ -564,19 +563,12 @@ public class TableGenerator {
                 if(ec!=-1)
                     count=genECTableHelper(j,1,count,moves,table,hm,ec,visited);
             }
-            //            System.out.println(j+": "+count);
-            //            if(j==5) {
-            //                HashMap<Integer,Integer> map = test(table,j,count);
-            //                System.out.println(map.size());
-            //            }
             if(count>=64430)
                 break;
 
         }
 
-        //Arrays.sort(table);
         Arrays.fill(classFlipUDSliceTable,495*2048);
-        //Arrays.sort(classFlipUDSliceTable);
 
         for(int i = 0; i < count;i++) {
             classFlipUDSliceTable[i] = table[i];
@@ -584,6 +576,121 @@ public class TableGenerator {
         }
         return hm;
     }
+
+    public int[] genTableP1BFS(int maxDepth) {
+        int[] counts = new int[13];
+                                    
+        int size = 2187 * 64430;                                                                                               
+        int[] table = new int[size];                                                                                           
+        Arrays.fill(table, -1);           
+        table[0] = 0;
+
+                                                                                                                               
+        int prevFlipUDSlice=0;
+        int prevSym = prevFlipUDSlice%16;
+        int prevECIndex = prevFlipUDSlice/16;
+        int move = symMove[prevSym][0];
+        int rjm = moveTableFlipUDSliceRep[prevECIndex][move];
+        int ecIndex = rjm/16;
+        int sym1 = rjm%16;
+
+        int symProd = symMult[sym1][prevSym];
+        int flipudslice = 16*ecIndex + symProd;
+        int symProdInv = symInverse[symProd];
+        int co = symTableCO[0][symProdInv];
+        co = moveTableCO[co][0];
+        co = symTableCO[co][symProd];
+        int coord = 2187*ecIndex + co;
+        int prevCO = moveTableCO[0][0]; 
+        prevFlipUDSlice = flipudslice; 
+        int coSym = conjTableCO[co][symProd];
+        int [][] q = new int[4][size];
+        int head = 0;
+        int tail = 1;
+        q[0][0] = coord;
+        q[1][0] = prevFlipUDSlice;
+        q[2][0] = prevCO;
+        //queue.add(new int[]{coord,prevFlipUDSlice,prevCO});
+        table[coord] = 1;
+                                                                                           
+                                                                                                                               
+        while (head < tail) {                                                                                             
+            
+            coord = q[0][head];
+            prevFlipUDSlice = q[1][head];
+            prevCO = q[2][head];
+            head++;
+                                                                                      
+            int dist = table[coord];                                                                                           
+            if (dist >= maxDepth) continue;                                                                                    
+                                                                                                                               
+            co = coord % 2187;                                                                                             
+            int rawFlipUDSlice = classFlipUDSliceTable[coord / 2187];                                                               
+                                                                                                                               
+            for (int i = 0; i < 18; i++) {      
+                prevSym = prevFlipUDSlice%16;
+                prevECIndex = prevFlipUDSlice/16;
+                move = symMove[prevSym][i];
+                rjm = moveTableFlipUDSliceRep[prevECIndex][move];
+                ecIndex = rjm/16;
+                sym1 = rjm%16;
+
+
+                symProd = symMult[sym1][prevSym];
+                flipudslice = 16*ecIndex + symProd;                
+                co = moveTableCO[prevCO][i];
+                coSym = conjTableCO[co][symProd];
+
+                coord = 2187*ecIndex + coSym;
+                                                                                                                               
+                if (table[coord] == -1) {                                                                                  
+                    table[coord] = dist + 1;
+                    q[0][tail] = coord;
+                    q[1][tail] = flipudslice; 
+                    q[2][tail] = co;
+                    tail += 1;                                                                              
+                    //queue.add(new int[]{coord,flipudslice,co});
+                    // The representative move table picks one symmetry for the
+                    // flipUDSlice coordinate, but several symmetries may map the
+                    // resulting raw state to the same equivalence class.  Each
+                    // alternative symmetry conjugates the CO differently, so it
+                    // can lead to a different combined coordinate that must also
+                    // be explored.
+                    int symKey = ecIndex*16 + sym1;
+                    if (moveTableFlipUDSliceRepAlts.containsKey(symKey)) {
+                        HashSet<Integer> alts = moveTableFlipUDSliceRepAlts.get(symKey);
+                        for (int altSym : alts) {
+                            int symProdAlt = symMult[altSym][prevSym];
+                            int flipudsliceAlt = 16*ecIndex + symProdAlt;
+                            int coAlt = moveTableCO[prevCO][i];
+                            int coSymAlt = conjTableCO[coAlt][symProdAlt];
+                            int coordAlt = 2187*ecIndex + coSymAlt;
+                            if (table[coordAlt] == -1) {
+                                table[coordAlt] = dist + 1;
+                                q[0][tail] = coordAlt;
+                                q[1][tail] = flipudsliceAlt; 
+                                q[2][tail] = coAlt;
+                                tail += 1;   
+                            }
+                        }
+                    } 
+                }                                                                          
+            }                                                                                                                 
+        }
+                                                                                                                               
+        // for (int i = 0; i < table.length; i++) {                                                                               
+        //     if (table[i] == -1) table[i] = maxDepth + 1;                                                                       
+        // }
+        for (int i = 0; i < table.length; i++) {
+            if (table[i] != -1) 
+                counts[table[i]]++;
+        }
+        for (int i = 0; i < counts.length; i++) {
+            System.out.println("Count " + i + ": " + counts[i]);
+        }
+        return table;
+    }                                                                                                                     
+        
 
     public int[] genTableP1(int depth) throws IOException {
         c = new Cube();
@@ -597,15 +704,10 @@ public class TableGenerator {
                 int[] moves = new int[j];
                 Arrays.fill(moves,-1);
                 moves[0] = i;
-                if(i==12)
-                    i+=0;
                 int prevFlipUDSlice=0;
                 int prevSym = prevFlipUDSlice%16;
                 int prevECIndex = prevFlipUDSlice/16;
                 int move = symMove[prevSym][i];
-
-
-
                 int rjm = moveTableFlipUDSliceRep[prevECIndex][move];
                 int ecIndex1 = rjm/16;
                 int sym1 = rjm%16;
@@ -617,8 +719,7 @@ public class TableGenerator {
                 co = moveTableCO[co][0];
                 co = symTableCO[co][symProd];
                 int coord = 2187*ecIndex1 + co;
-                int origCO = moveTableCO[0][i];
-
+                int origCO = moveTableCO[0][0];
                 if(!visited[coord]) {
                     visited[coord] = true;
                     genTableP1Helper(moves, j, 1, table, visited, flipudslice,origCO,coord);
@@ -631,25 +732,21 @@ public class TableGenerator {
         int count11 = 0;
         int count12 = 0;
         for (int i = 0; i < table.length; i++) {
-            if (table[i] == -1) {
-                table[i] = depth+1;
-            }
-            counts[table[i]]++;
+            // if (table[i] == -1) {
+            //     table[i] = depth+1;
+            // }
+            if (table[i] != -1)
+                counts[table[i]]++;
         }
-        
         for (int i = 0; i < counts.length; i++) {
             System.out.println("Count " + i + ": " + counts[i]);
         }
 
         return table;
-
     }
 
     private void genTableP1Helper(int[] moves, int depth, int index,int[]table,
             boolean[] visited, int prevFlipUDSlice, int prevCO, int prevCoord) throws IOException {
-
-        //        if(prevCoord!=(prevFlipUDSlice/16)*2187+prevCO)
-        //            System.out.println("error");
 
         if(index==depth) {
             if(table[prevCoord] == -1) {
@@ -672,7 +769,12 @@ public class TableGenerator {
                 }
                 String moveNoSym = G1[i];
                 moves[index] = i;
-                if (moves[1]!=3&&moves[1]!=6&&moves[1]!=8&&moves[1]!=12&&moves[1]!=14)
+                if (useSymReduction
+                    && moves[1]!=3 //
+                    && moves[1]!=6 //
+                    && moves[1]!=8 //
+                    &&moves[1]!=12 //
+                    &&moves[1]!=14)
                     continue;
 
                 int prevSym = prevFlipUDSlice%16;
@@ -689,26 +791,8 @@ public class TableGenerator {
                 int flipudslice = 16*ecIndex1 + symProd;                
                 int co = moveTableCO[prevCO][i];
                 int coSym = conjTableCO[co][symProd];
-
                 int coord = 2187*ecIndex1 + coSym;
-                if(coord==5708630) {
-                    for (int a = 0; a < 18;a++) {
-                        int rjm1 = moveTableFlipUDSliceRep[prevECIndex][a];
-                        int ecIndex2 = rjm1/16;
-                        if(ecIndex2==2607) {
-                            int sym2=rjm1%16;
-                            int symProd1 = symMult[sym2][prevSym];
-                            int flipudslice1 = 16*ecIndex2+symProd1;
-                            int co1 = moveTableCO[prevCO][i];
-                            int coSym1 = conjTableCO[co1][symProd1];
-                            int coord1 = 2187*ecIndex2+coSym1;
-                            coord1+=0;
 
-                        }
-                        if(a==17)
-                            coord+=0;
-                    }
-                }
                 int movesLeft = table[coord];
                 if((movesLeft == index+1 || movesLeft==-1) 
                         && !visited[coord]
@@ -720,7 +804,6 @@ public class TableGenerator {
                     if (moveTableFlipUDSliceRepAlts.containsKey(symKey)) {
                         HashSet<Integer> alts = moveTableFlipUDSliceRepAlts.get(symKey);
                         for (int altSym:alts) {
-                            //altSym = symInverse[altSym];
                             int symProdAlt = symMult[altSym][prevSym];
                             int flipudsliceAlt = 16*ecIndex1 + symProdAlt;
                             int coAlt = moveTableCO[prevCO][i];
@@ -767,9 +850,6 @@ public class TableGenerator {
 
             if (prev!=curr) {
                 if (prev%2==0 || curr+1 != prev) {
-                    if(moves[0] == 0 && moves[1] == 8) {
-                        prev+=0;
-                    }
                     int ec = findEC(moves,index+1);
                     if((!hm.containsKey(ec) || hm.get(ec)==index+1)
                             && visited[ec] == false
@@ -1751,15 +1831,52 @@ public class TableGenerator {
 
     public static void main(String [] args) throws IOException
     {
-        TableGenerator tg = new TableGenerator();
-        int [] table = tg.readP1Table("p1Table11.txt"); 
-        int count12=0;
-        for(int i = 0;i<table.length;i++) {
-            if(table[i]==12)
-                count12++;
+        int depth = 9;
+
+        System.out.println("Testing P1 table generation at depth " + depth);
+        System.out.println("G1 move order: R R' R2 L L' L2 U U' U2 D D' D2 F F' F2 B B' B2");
+        System.out.println("If-block allows moves[1] in {L(3), U(6), U2(8), F(12), F2(14)} when moves[0]=R(0)");
+        System.out.println();
+
+        // With symmetry-reduction block
+        TableGenerator tgWith = new TableGenerator();
+        tgWith.useSymReduction = true;
+        long t0 = System.currentTimeMillis();
+        int[] tableWith = tgWith.genTableP1(depth);
+        long tWith = System.currentTimeMillis() - t0;
+        System.out.println("With block:    " + tWith + " ms");
+
+        // Without symmetry-reduction block
+        TableGenerator tgWithout = new TableGenerator();
+        tgWithout.useSymReduction = false;
+        long t1 = System.currentTimeMillis();
+        int[] tableWithout = tgWithout.genTableP1BFS(depth);
+        long tWithout = System.currentTimeMillis() - t1;
+        System.out.println("Without BFS: " + tWithout + " ms");
+
+        // Compare tables
+        int diffs = 0;
+        int firstDiff = -1;
+        long sumWith = 0, sumWithout = 0;
+        for (int i = 0; i < tableWith.length; i++) {
+            sumWith += tableWith[i];
+            sumWithout += tableWithout[i];
+            if (tableWith[i] != tableWithout[i]) {
+                diffs++;
+                if (firstDiff == -1) firstDiff = i;
+            }
         }
-        System.out.println(count12);
-
-
+        System.out.println();
+        System.out.println("Table entries: " + tableWith.length);
+        System.out.println("Differences:   " + diffs);
+        if (firstDiff >= 0) {
+            System.out.println("First diff at index " + firstDiff
+                + ": with=" + tableWith[firstDiff]
+                + " without=" + tableWithout[firstDiff]);
+        }
+        System.out.println("Sum of entries (checksum) with=" + sumWith
+                + " without=" + sumWithout);
+        System.out.println(diffs == 0 ? "RESULT: Tables are identical -> block appears correct for this depth."
+                                       : "RESULT: Tables differ -> block is NOT a safe symmetry reduction.");
     }
 }

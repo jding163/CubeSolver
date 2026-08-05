@@ -365,33 +365,6 @@ public class Solver {
         initStateX.copy(cx);
         initStateZ.copy(cz);
 
-
-
-
-//        if (maxLength == 1)
-//        {
-//            // 1 move
-//            for (int i = 0; i < g1.length; i++) { 
-//                for (int j = 0; j <3;j++) {
-//                    states[j].copy(initStates[j]);
-//                    int currCO = co[j];
-//                    int currEO = eo[j];
-//                    int moveInd = mtos[j][i];
-//                    if (moveTableCO[currCO][moveInd] == 0 
-//                            && moveTableEO[currEO][moveInd]==0) {
-//                        states[j].move(g1[moveInd]);
-//                        if (checkUDEdgeDomino(states[j])) {
-//                            dominoSol[0] = g1[i];
-//                            dominoFound = true;
-//                            states[j].copy(initStates[j]);
-//                            return true;
-//                        }
-//                    }
-//                }
-//
-//            }
-//        }
-
         if(maxTotal>=1) {
             states[0].copy(initState);
             states[1].copy(initStateX);
