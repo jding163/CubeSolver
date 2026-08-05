@@ -24,7 +24,9 @@ public class TableGenerator {
     String[] G2fb = {"U2", "D2", "R2", "L2", "F", "F'", "F2", "B", "B'", "B2"};
     String[] G2rl = {"U2", "D2", "R", "R'", "R2", "L", "L'", "L2", "F2", "B2"};
     String[] G2all = {"U2","D2","R2","L2","F2","B2"};
-    static int[] p1TableCount = {1,1,5,44,487,5841,68364,776568,7950748,52098876,76236234,3771112,129}
+    static int[] p1TableCount = {1,1,5,44,487,5841,68364,776568,7950748,52098876,76236234,3771112,129};
+    static int[] p1TablePrefixSum = {0,1,2,7,51,538,6379,74743,851311,8802059,60900935,137137169,140908281,140908410};
+
     String [][] twoMovers = new String[243][2];
     HashSet<String> udSet = new HashSet<String>(Arrays.asList(G2));
     HashSet<String> fbSet = new HashSet<String>(Arrays.asList(G2fb));
@@ -604,7 +606,7 @@ public class TableGenerator {
         int prevCO = moveTableCO[0][0]; 
         prevFlipUDSlice = flipudslice; 
         int coSym = conjTableCO[co][symProd];
-        int [][] q = new int[4][size];
+        int [][] q = new int[3][size];
         int head = 0;
         int tail = 1;
         q[0][0] = coord;
@@ -612,6 +614,12 @@ public class TableGenerator {
         q[2][0] = prevCO;
         //queue.add(new int[]{coord,prevFlipUDSlice,prevCO});
         table[coord] = 1;
+
+        // foundCount[d] tracks how many states have been assigned distance d.
+        // Once all states at depth d+1 are known, the remaining depth-d nodes
+        // in the queue can be skipped because they cannot generate any new state.
+        int[] foundCount = new int[p1TableCount.length];
+        foundCount[0] = 1; // the solved state
                                                                                            
                                                                                                                                
         while (head < tail) {                                                                                             
@@ -622,8 +630,21 @@ public class TableGenerator {
             head++;
                                                                                       
             int dist = table[coord];                                                                                           
-            if (dist >= maxDepth) continue;                                                                                    
-                                                                                                                               
+            // if (foundCount[dist+1] == TableGenerator.p1TableCount[dist+1]){
+            //     System.out.println("here");
+
+            //     if (dist+1 == maxDepth)
+            //         break;
+            //     // else{
+            //     //     int disti = dist+1;
+            //     //     System.out.println("depth: " + disti);
+            //     //     System.out.println(head);
+            //     //     head = TableGenerator.p1TablePrefixSum[dist+1];
+            //     //     System.out.println(head);
+            //     //     continue;      
+            //     // }                                                                           
+            // }
+
             co = coord % 2187;                                                                                             
             int rawFlipUDSlice = classFlipUDSliceTable[coord / 2187];                                                               
                                                                                                                                
@@ -645,11 +666,13 @@ public class TableGenerator {
                                                                                                                                
                 if (table[coord] == -1) {                                                                                  
                     table[coord] = dist + 1;
-                    q[0][tail] = coord;
-                    q[1][tail] = flipudslice; 
-                    q[2][tail] = co;
-                    tail += 1;                                                                              
-                    //queue.add(new int[]{coord,flipudslice,co});
+                    foundCount[dist +1]++;
+                    if (dist+1 < maxDepth){
+                        q[0][tail] = coord;
+                        q[1][tail] = flipudslice; 
+                        q[2][tail] = co;
+                        tail += 1;                                                                              
+                    } 
                     // The representative move table picks one symmetry for the
                     // flipUDSlice coordinate, but several symmetries may map the
                     // resulting raw state to the same equivalence class.  Each
@@ -667,13 +690,16 @@ public class TableGenerator {
                             int coordAlt = 2187*ecIndex + coSymAlt;
                             if (table[coordAlt] == -1) {
                                 table[coordAlt] = dist + 1;
-                                q[0][tail] = coordAlt;
-                                q[1][tail] = flipudsliceAlt; 
-                                q[2][tail] = coAlt;
-                                tail += 1;   
+                                foundCount[dist+1]++;
+                                // if (dist+1 < maxDepth){
+                                //     q[0][tail] = coordAlt;
+                                //     q[1][tail] = flipudsliceAlt; 
+                                //     q[2][tail] = coAlt;
+                                //     tail += 1;   
+                                // }
                             }
                         }
-                    } 
+                    }
                 }                                                                          
             }                                                                                                                 
         }
@@ -1831,7 +1857,7 @@ public class TableGenerator {
 
     public static void main(String [] args) throws IOException
     {
-        int depth = 9;
+        int depth = Integer.parseInt(args[0]);
 
         System.out.println("Testing P1 table generation at depth " + depth);
         System.out.println("G1 move order: R R' R2 L L' L2 U U' U2 D D' D2 F F' F2 B B' B2");
@@ -1852,7 +1878,7 @@ public class TableGenerator {
         long t1 = System.currentTimeMillis();
         int[] tableWithout = tgWithout.genTableP1BFS(depth);
         long tWithout = System.currentTimeMillis() - t1;
-        System.out.println("Without BFS: " + tWithout + " ms");
+        System.out.println("With BFS: " + tWithout + " ms");
 
         // Compare tables
         int diffs = 0;
