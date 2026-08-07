@@ -1,3 +1,5 @@
+package rubik;
+
 import java.util.*;
 
 public class Notation
@@ -191,7 +193,6 @@ public class Notation
             scramble[i] = validEO[curr];
         }
         String res = String.join(" ", scramble);
-        //res=res.substring(0,res.length()-1);
         return res; 
     }
     
@@ -595,7 +596,6 @@ public class Notation
         for (int i = 0; i < moves.length-1; i++) {
             if (moves[i] == null) 
                 continue;
-            //System.out.println(seq);
             char curr = moves[i].charAt(0);
             char next = moves[i+1].charAt(0);
             if (curr == next) {

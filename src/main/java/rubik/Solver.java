@@ -1,3 +1,5 @@
+package rubik;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -33,7 +35,7 @@ public class Solver {
     private static final int[] mtoz = {9,10,11,6,7,8,0,1,2,3,4,5,12,13,14,15,16,17};
     private static final int[][] mtos = {mto,mtox,mtoz}; 
 
-    private String[] fullSol = new String[20];
+    private String[] fullSol = new String[21];
     private static final String [][] twoMovers = new String[243][2];
     private static final String [][] twoMoversX = new String[243][2];
     private static final String [][] twoMoversZ = new String[243][2];
@@ -45,10 +47,6 @@ public class Solver {
     private boolean solved = false;
     static volatile boolean solvedThread = false;
     private long solCount = 0; // number of times p2 is called
-
-    
-    private boolean timeLimit = false;
-
     private TableGenerator tg;
 
     private static int [][]moveTableEO;
@@ -57,7 +55,6 @@ public class Solver {
     private static int [][]moveTableCPp2;
     private static int [][]moveTableEPe;
     private static int [][]moveTableEPud;
-    private static int[][] pruneTableCOEO;
     private static int[] pruneTableCP;
     private static int [] pruneTableP1;
     private static int [][]symMove;
@@ -99,13 +96,9 @@ public class Solver {
                 }
             }
             long startTime = System.currentTimeMillis();
-            tg = new TableGenerator(startTime);
+            tg = new TableGenerator(false);
             fillTables(startTime,tg.tableTime);
         }
-    }
-    
-    public boolean getSolved() {
-        return solved;
     }
     
     public static boolean commutativeRedundant(String a, String b)
@@ -114,25 +107,6 @@ public class Solver {
         char y = b.charAt(0);
         return (x == 'L' && y == 'R') || (x == 'D' && y == 'U') || 
                 (x == 'B' && y == 'F');
-    }
-
-    public static boolean validNextMove(char prev2, char prev, char curr)
-    {
-        if (curr == prev)
-            return false;
-        if (commutativeRedundant(Character.toString(prev), Character.toString(curr)))
-            return false;
-        if (n.isOR(prev2, prev, curr))
-            return false;
-        return true;
-    }
-
-    public boolean checkUDEdgeDomino(Cube cube) {
-        for (int i = 8; i < 12;i++) {
-            if (cube.edges[i].getPiece()<8)
-                return false;
-        }
-        return true;
     }
 
     public void fillTables(long startTime, long initTimeElapsed) throws IOException {
@@ -156,13 +130,6 @@ public class Solver {
         System.out.println("Total time elapsed: " + timeElapsed/1000 + " s (" + timeElapsed + " ms)");
         System.out.println();
         
-//        pruneTableCOEO = tg.genCOEOTable();
-//        timeForStep = System.currentTimeMillis() - startTime - timeElapsed;
-//        timeElapsed = System.currentTimeMillis() - startTime;
-//        System.out.println("pruneTableCOEO complete");
-//        System.out.println("Time for step: " + timeForStep/1000 + " s (" + timeForStep + " ms)");
-//        System.out.println("Total time elapsed: " + timeElapsed/1000 + " s (" + timeElapsed + " ms)");
-//        System.out.println();
         
         pruneTableCP = tg.genCPTable();
         timeForStep = System.currentTimeMillis() - startTime - timeElapsed;
@@ -172,7 +139,6 @@ public class Solver {
         System.out.println("Total time elapsed: " + timeElapsed/1000 + " s (" + timeElapsed + " ms)");
         System.out.println();
         
-        //pruneTableP1 = tg.genTableP1(10);
         pruneTableP1 = tg.readP1Table("p1Table.txt");
         timeForStep = System.currentTimeMillis() - startTime - timeElapsed;
         timeElapsed = System.currentTimeMillis() - startTime;
@@ -184,7 +150,6 @@ public class Solver {
     // maxLength is max length of the domino solution
     // maxTotal is max length of whole solution
     public boolean phase1(int maxLength, int maxTotal) {
-        //System.out.println("maxLength: "+maxLength + "; maxTotal: " + maxTotal);
         int []co = {c.getCO(),cx.getCO(),cz.getCO()};
         int []eo = {c.getEO(),cx.getEO(),cz.getEO()};
         
@@ -408,20 +373,7 @@ public class Solver {
                         if(esc)
                             break;
                     }
-                }
-                // 
-//                int movesLeft;              
-//                int movesLeftUD=pruneTableP1[coords[0]];
-//                int movesLeftFB=pruneTableP1[coords[1]];
-//                int movesLeftRL=pruneTableP1[coords[2]];
-//                
-//                
-//                movesLeft = Math.max(movesLeftUD,movesLeftFB);
-//                movesLeft = Math.max(movesLeft,movesLeftRL);
-//                if (movesLeftUD==movesLeftFB && movesLeftFB==movesLeftRL)
-//                    movesLeft++;
-                
-                
+                }                
                 phase1OptimalHelper(1,sol, solInt, co,flipudslice,
                         maxTotal);
             }
@@ -520,8 +472,6 @@ public class Solver {
                     
                     movesLeft = Math.max(movesLeftUD,movesLeftFB);
                     movesLeft = Math.max(movesLeft,movesLeftRL);
-//                    if(movesLeft==0)
-//                        System.out.print("");
                     if (movesLeftUD==movesLeftFB && movesLeftFB==movesLeftRL
                             && movesLeft!=0)
                         movesLeft++;
@@ -646,7 +596,6 @@ public class Solver {
                 // to get the correct indices for the move tables
                 int cp = moveTableCPp2[prevCP][i];
 
-                //int movesLeft = Math.max(tableCP[cp],tableEPud[epud]);
                 int movesLeft=pruneTableCP[cp];
                 if(movesLeft<=maxLength-index) {
                     // however, p2sol should be loaded with g2s[scheme][j] 
@@ -678,12 +627,13 @@ public class Solver {
         }
         return -1;
     }
-
+    // this version of solve uses cube input and searches for dominoes only on the UD plane
     public String solve(Cube cube, int maxLength, boolean print) {
         solved = false;
         solvedThread = false;
         dominoFound=false;
         solCount=0;
+        fullSol = new String[maxLength + 1];
         c.copy(cube);
         initState.copy(cube);
         initState.processFaces(false);
@@ -691,30 +641,26 @@ public class Solver {
         
         long startTime = System.currentTimeMillis();
         for (int i = 0; i <=maxLength;i++) {
-            ///for (int j = 0; j<i;j++) {
-                //phase1(j,i);
+
                 phase1(i,maxLength);
                 c.copy(initState);
 
                 if(solved || solvedThread)
                     break;
-//            }
-//            if(solved)
-//                break;
         }
         long endTime = System.currentTimeMillis();
         duration = (endTime - startTime);
         return getSolveInfo(maxLength, "none", print);
     }
-    
+    // this version of solve uses string input and searches for dominoes along all 3 planes
     public String solve(String seq, int maxLength, boolean print) {
         solved = false;
         solvedThread = false;
         dominoFound=false;
         solCount=0;
-        
+        fullSol = new String[maxLength + 1];
+
         if(seq==null || seq=="" || solved) {
-            //System.out.println("Cube already solved");
             return null;
         }
         String seqx = n.rotateDimension(seq,'x');
@@ -739,17 +685,12 @@ public class Solver {
         
         long startTime = System.currentTimeMillis();
         for (int i = 0; i <=maxLength;i++) {
-            ///for (int j = 0; j<i;j++) {
-                //phase1(j,i);
                 phase1(i,maxLength);
                 c.copy(initState);
                 cx.copy(initStateX);
                 cz.copy(initStateZ);
                 if(solved || solvedThread)
                     break;
-//            }
-//            if(solved)
-//                break;
         }
         long endTime = System.currentTimeMillis();
         duration = (endTime - startTime);
@@ -790,29 +731,8 @@ public class Solver {
         return info;
     }
     
-    public static boolean verifySolution(String info) {
-        try {
-            int scramStart = info.indexOf("e: ") + 3; // scramble: ...
-            int scramEnd = info.indexOf("Sol");
-            int solStart = info.indexOf("n: ") + 3; // solution: ...
-            int solEnd = info.length();
-            String scram = info.substring(scramStart, scramEnd).trim();
-            String sol = info.substring(solStart, solEnd).trim();
-            
-            Cube c = new Cube();
-            c.processMoves(scram.split(" "));
-            c.processMoves(sol.split(" "));
-            return c.isSolved();
-        }
-        catch (Exception e) {
-            System.out.println("bruh");
-            e.printStackTrace();
-            return false;
-        }
-    }
-    
     public void solveOptimal(String seq) {
-        fullSol = new String[20];
+        fullSol = new String[21];
         dominoFound=false;
         solved=false;
         solCount=0;
@@ -856,9 +776,6 @@ public class Solver {
                 solLen=i;
                 break;
             }
-            //            }
-            //            if(solved)
-            //                break;
         }
         long endTime = System.currentTimeMillis();
         long duration = (endTime - startTime);
@@ -927,7 +844,6 @@ public class Solver {
         try {
             latch.await();
         } catch (InterruptedException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
     }
@@ -982,7 +898,5 @@ public class Solver {
             }
             
         }
-
-
     }
 }

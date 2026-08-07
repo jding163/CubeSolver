@@ -1,3 +1,4 @@
+package rubik;
 
 public class Edge {
     private int piece;

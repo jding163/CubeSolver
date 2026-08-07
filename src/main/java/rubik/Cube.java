@@ -1,3 +1,5 @@
+package rubik;
+
 import java.util.*;
 import javax.swing.JFrame;
 import java.awt.event.KeyAdapter;
@@ -19,13 +21,10 @@ public class Cube
     static int L = 0x6DB6DB;
     static int F = 0x924924;
     static int R = 0xB6DB6D;
-    static final String [] COLORS = 
-        {"white", "yellow", "blue", "orange", "green", "red"};
     int [] faces = {U, D, B, L, F, R};
     int [][] faces2D = new int[6][8];
     int [] centers = {0, 1, 2, 3, 4, 5}; // U, D, B, L, F, R
     String [][] facesString = new String[6][8];
-    static int [][] pairs = {{0,1},{2,4},{3,5}};
     int ufr = 0;
     int ufl = 1;
     int ubl = 2;
@@ -57,11 +56,6 @@ public class Cube
     
     static int[] fact = {1,1,2,6,24,120,720,5040,40320,362880,3628800,39916800};
     static int[][] binomialTable =new int[12][4];
-    
-    static int[] ec3 = {0, 91, 474, 85, 93, 68142, 63, 448, 68289, 1, 3, 81, 438, 
-            86, 84, 87, 12580, 67896, 55, 68141, 68138, 57, 2, 89, 138, 102, 68133,
-            68140, 65, 71294, 11894, 68682, 75731, 75694, 68553, 72093, 72167,
-            80033, 72184, 72105, 80040, 226156, 107377, 68131, 27, 59};
     
     static String[] G1 = {"R", "R'", "R2", "L", "L'", "L2", 
             "U", "U'", "U2", "D", "D'", "D2", "F", "F'", "F2", "B", "B'", "B2"}; 
@@ -124,59 +118,11 @@ public class Cube
         }
     }
 
-    private void toBin(int whatever)
-    {
-        System.out.println(Integer.toBinaryString(whatever));
-    }
-
     public boolean isSolved()
     {
         if(getCO()==0 && getFlipUDSlice()==0 && getEP()==0 && getCP()==0)
             return true;
         return false;
-    }
-
-    public void reset()
-    {
-        Cube c1 = new Cube();
-        copy(c1);
-    }
-
-    public void resetFaces() {
-        faces[0] = U;
-        faces[1] = D;
-        faces[2] = B;
-        faces[3] = L;
-        faces[4] = F;
-        faces[5] = R;
-    }
-    
-    public void resetCorners() {
-        for (int i = 0 ; i < 8; i++) {
-            corners[i] = new Corner(i,0);
-        }
-    }
-    
-    public void resetEdges() {
-        for (int i = 0 ; i < 12; i++) {
-            edges[i] = new Edge(i,0);
-        }
-    }
-
-
-
-    // assumes faces are processed already
-    // assumes same orientation
-    // returns number of colors from c that are the same as this
-    public int computeCommonColors(Cube c) {
-        int count = 0;
-        for (int i = 0; i < 6; i++) {
-            for (int j = 0; j < 8; j++) {
-                if (faces2D[i][j] == c.faces2D[i][j])
-                    count++;
-            }
-        }
-        return count;
     }
 
     public void processCorner(String move) {
@@ -863,15 +809,6 @@ public class Cube
                 pieceIndex++;
             }
         }
-//        System.out.println(Arrays.toString(inds));
-//        System.out.print("[");
-//        for (int i = 0; i < edges.length;i++) {
-//            System.out.print(edges[i].getPiece());
-//            if (i != edges.length-1) {
-//                System.out.print(", ");
-//            }
-//        }
-//        System.out.println("]");
     }
     
 
@@ -1739,59 +1676,14 @@ public class Cube
         System.out.println("Enter a sequence of moves: ");
         String input = sc.nextLine();
         String[] moves = input.split(" ");
-        // System.out.println(Arrays.toString(moves));
         processMoves(moves);
         processFacesInt(false);
         sc.close();
         return moves;
     }
 
-    public String[][] getFacesString() 
-    {
-        return facesString;
-    }
-
     public static void main (String [] args) 
     {
-        Cube c = new Cube();
-
-
-
-        for(int i = 0; i < 11880;i++) {
-            c=new Cube();
-            c.setUDSliceSorted(i);
-            int udslice = c.getUDSliceSorted();
-            if(i!= udslice) {
-                c.setUDSliceSorted(i);
-                c.getUDSliceSorted();
-                System.out.println(i + " " + udslice);
-            }
-
-
-        }
-//        JFrame myJFrame = new JFrame();
-//
-//        myJFrame.addKeyListener(new KeyAdapter() {
-//          public void keyPressed(KeyEvent e) {
-//            int keyCode = e.getKeyCode();
-//            if (keyCode == KeyEvent.VK_UP) {
-//              System.out.println("Up Arrrow-Key is pressed!");
-//            }
-//            else if (keyCode == KeyEvent.VK_DOWN) {
-//              System.out.println("Down Arrrow-Key is pressed!");
-//            }
-//            else if (keyCode == KeyEvent.VK_LEFT) {
-//              System.out.println("Left Arrrow-Key is pressed!");
-//            }
-//            else if (keyCode == KeyEvent.VK_RIGHT) {
-//            System.out.println("Right Arrrow-Key is pressed!");
-//            }
-//          }
-//        });
-//
-//        myJFrame.setVisible(true);
-
-
-
+ 
     }
 }

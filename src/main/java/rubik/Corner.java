@@ -1,3 +1,4 @@
+package rubik;
 
 public class Corner {
     private int piece;
