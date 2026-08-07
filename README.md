@@ -2,6 +2,20 @@
 
 An optimal Rubik's Cube solver written in Java. It uses a Kociemba-style two-phase algorithm with pruning tables to find short solutions for a given scramble.
 
+## What it is
+
+CubeSolver is a from-scratch, Kociemba-style two-phase Rubik's Cube solver implemented in Java. The codebase is about **5,100 lines** across **9 classes** (7 main classes plus 2 JUnit test classes).
+
+### Algorithmic core
+
+- **Two-phase search**: phase 1 reduces the cube to the `<U,D,F2,B2,L2,R2>` group, and phase 2 finishes the solve using only half-turns of the side faces.
+- **IDA\* / iterative-deepening search**: each phase searches in deepening bounds using a cost heuristic.
+- **Precomputed move and pruning tables**: generated at start-up by `TableGenerator`; includes phase-1 pruning, corner-permutation pruning, and move tables for the reduced coordinate spaces.
+- **Symmetry-reduced coordinates**: symmetry classes over the `flip × UDSlice` coordinate, with symmetry multiplication tables (`symMult`, `symMove`) to keep table sizes manageable.
+- **Corner-orientation conjugation**: a conjugation table (`conjTableCO`) is used to handle symmetry for corner-orientation coordinates.
+- **Optimal-solver mode**: `Solver.solveOptimal` searches for a shortest solution by increasing depth bounds.
+- **Parallel search over orientations**: `SolverThread` runs the same scramble in 6 rotated orientations concurrently and cancels the remaining threads once any orientation finds a solution.
+
 ## Requirements
 
 - Java 11 or later
