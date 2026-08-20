@@ -77,7 +77,7 @@ mvn exec:java -Dexec.mainClass="rubik.Solver"
 
 You will be prompted to enter a scramble with Rubik's Cube notation. Then choose:
 
-- Press Enter (or `t`) — threaded solve within a specified depth (default 20)
+- Press Enter — 6-way threaded solve within a specified depth, (default 20)
 - `u` — unthreaded solve within a specified depth
 - `o` — find an optimal solution
 
@@ -113,14 +113,6 @@ So pruning is most effective when `maxLength` is slightly greater than the actua
 solution length. Because the vast 
 majority of scrambles can be optimally solved in 17-18 moves, depth 20 provides 
 great performance in most cases. 
-
-### Multi-threaded solver demo
-
-Run a demo that searches the same scramble in 6 different orientations in parallel:
-
-```bash
-mvn exec:java -Dexec.mainClass="rubik.SolverThread"
-```
 
 ### Notation helper
 

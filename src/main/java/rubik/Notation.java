@@ -151,8 +151,6 @@ public class Notation
             return ret;
         ret = isValid(move, 'r');
         return ret;
-
-
     }
 
     public String genScrambleEO(int length) {

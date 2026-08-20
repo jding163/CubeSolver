@@ -66,8 +66,17 @@ public class Solver {
     
     private int oneMoveLeft=0;
     private long duration;
+    // a worker is one of the threads spawned by solveThreaded; it must not
+    // reset the shared solvedThread flag, which another worker may already
+    // have set to signal that it won
+    private final boolean threadWorker;
 
     public Solver (boolean initTable) throws IOException {
+        this(initTable, false);
+    }
+
+    public Solver (boolean initTable, boolean threadWorker) throws IOException {
+        this.threadWorker = threadWorker;
         if (initTable) {
             int count = 0;
             for (int i = 0; i < 18; i++)
@@ -630,7 +639,8 @@ public class Solver {
     // this version of solve uses cube input and searches for dominoes only on the UD plane
     public String solve(Cube cube, int maxLength, boolean print) {
         solved = false;
-        solvedThread = false;
+        if (!threadWorker)
+            solvedThread = false;
         dominoFound=false;
         solCount=0;
         fullSol = new String[maxLength + 1];
@@ -655,7 +665,8 @@ public class Solver {
     // this version of solve uses string input and searches for dominoes along all 3 planes
     public String solve(String seq, int maxLength, boolean print) {
         solved = false;
-        solvedThread = false;
+        if (!threadWorker)
+            solvedThread = false;
         dominoFound=false;
         solCount=0;
         fullSol = new String[maxLength + 1];
@@ -697,6 +708,10 @@ public class Solver {
         return getSolveInfo(maxLength, seq, print);
     }
     
+    public boolean isSolved() {
+        return solved;
+    }
+
     public String getSolveInfo(int maxLength, String seq, boolean print) {
         String ret = "";
         String info = "\nScramble: " + seq + "\nSolution: ";
@@ -733,6 +748,7 @@ public class Solver {
         fullSol = new String[21];
         dominoFound=false;
         solved=false;
+        solvedThread=false;
         solCount=0;
         oneMoveLeft=0;
         
@@ -805,7 +821,7 @@ public class Solver {
       return true;  
     }
     
-    public void solveThreaded(String scramble, int depth, boolean print) {
+    public void solveThreaded(String scramble, int maxDepth, boolean print) {
         solvedThread = false;
         solved = false;
         SolverThread [] solvers = new SolverThread[6];
@@ -821,28 +837,39 @@ public class Solver {
         scrambles[5] = n.rotateDimension(scramble, 'z');
         scrambles[5] = n.rotateDimension(scrambles[5], 'y');
         for (int i = 0; i < 6; i++) {
-            solvers[i] = new SolverThread(scrambles[i], depth, i);
+            solvers[i] = new SolverThread(scrambles[i], maxDepth, i);
         }
         
-        CountDownLatch latch = new CountDownLatch(1);
-        Thread.UncaughtExceptionHandler h = (thread, exception) -> {
-            for (int i = 0; i < 6; i++) {
-                solvers[i].interrupt();
-            }
-            latch.countDown();
-        };
-        
-        for (int i = 0; i < 6; i++) {
-            solvers[i].setUncaughtExceptionHandler(h);
+        // one latch tick per thread, so this returns once every orientation has
+        // stopped, whether or not any of them found a solution
+        CountDownLatch latch = SolverThread.newRound(solvers.length);
+        for (int i = 0; i < solvers.length; i++) {
             solvers[i].start();
         }
         try {
             latch.await();
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
+            return;
+        }
+        if (print && !SolverThread.solutionFound()) {
+            System.out.println("\nNo solution found for depth " + maxDepth);
         }
     }
-    
+    // temporary measure until slice, wide, and rotations are fixed
+    private static boolean isValidState(String state) {
+        if (state == null || state.trim().isEmpty()) {
+            return false;
+        }
+        String[] moves = state.trim().split("\\s+");
+        for (String move : moves) {
+            if (n.checkMove(move) != 'g') {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static void main(String[] args) throws IOException
     {
         Solver s = new Solver(true);
@@ -856,48 +883,57 @@ public class Solver {
             if (seq == null) {
                 break;
             }
+            if (seq.equals("q")) {
+                continue;
+            }
+            if (!isValidState(seq)) {
+                System.out.println("Invalid scramble: \"" + seq + "\"");
+                System.out.println("Use standard notation (e.g., R L' F2 B U' D2).");
+                System.out.println("For now, slice moves, wide moves, and rotations are not supported.");
+
+                continue;
+            }
             String state = seq;
-            if(!seq.equals("q")) {       
-                System.out.println("Press Enter (or 't') for a threaded solve within a depth (default)");
-                System.out.println("Enter 'u' for an unthreaded solve within a depth");
-                System.out.println("Enter 'o' to find the optimal solution");
-                seq = reader.readLine();
-                if (seq == null) {
-                    break;
+
+            System.out.println("Press Enter for a threaded solve within a depth (default)");
+            System.out.println("Enter 'u' for an unthreaded solve within a depth");
+            System.out.println("Enter 'o' to find the optimal solution");
+            seq = reader.readLine();
+            if (seq == null) {
+                break;
+            }
+            if (seq.equals("q")) {
+                continue;
+            }
+            if (seq.equalsIgnoreCase("u")) {
+                System.out.println("Enter depth: ");
+                System.out.println("(default 20 on non-numeric input besides "
+                        + "'q')");
+                String depthStr = reader.readLine();
+                if (depthStr == null || depthStr.equals("q"))
+                    seq = "q";
+                else {
+                    int depth = 20;
+                    if (Solver.isNumeric(depthStr)) 
+                        depth = Integer.parseInt(depthStr);
+                    System.out.println("Running…");
+                    s.solve(state, depth, true);
                 }
-                if (seq.equals("q")) {
-                    continue;
-                }
-                if (seq.equalsIgnoreCase("u")) {
-                    System.out.println("Enter depth: ");
-                    System.out.println("(default 20 on non-numeric input besides "
-                            + "'q')");
-                    String depthStr = reader.readLine();
-                    if (depthStr == null || depthStr.equals("q"))
-                        seq = "q";
-                    else {
-                        int depth = 20;
-                        if (Solver.isNumeric(depthStr)) 
-                            depth = Integer.parseInt(depthStr);
-                        System.out.println("Running…");
-                        s.solve(state, depth, true);
-                    }
-                } else if (seq.equalsIgnoreCase("o")) {
-                    s.solveOptimal(state);
-                } else {
-                    System.out.println("Enter depth: ");
-                    System.out.println("(default 20 on non-numeric input besides "
-                            + "'q')");
-                    String depthStr = reader.readLine();
-                    if (depthStr == null || depthStr.equals("q"))
-                        seq = "q";
-                    else {
-                        int depth = 20;
-                        if (Solver.isNumeric(depthStr)) 
-                            depth = Integer.parseInt(depthStr);
-                        System.out.println("Running…");
-                        s.solveThreaded(state, depth, true);
-                    }
+            } else if (seq.equalsIgnoreCase("o")) {
+                s.solveOptimal(state);
+            } else {
+                System.out.println("Enter depth: ");
+                System.out.println("(default 20 on non-numeric input besides "
+                        + "'q')");
+                String depthStr = reader.readLine();
+                if (depthStr == null || depthStr.equals("q"))
+                    seq = "q";
+                else {
+                    int depth = 20;
+                    if (Solver.isNumeric(depthStr)) 
+                        depth = Integer.parseInt(depthStr);
+                    System.out.println("Running…");
+                    s.solveThreaded(state, depth, true);
                 }
             }
             

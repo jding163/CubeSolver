@@ -2,16 +2,19 @@ package rubik;
 
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SolverThread extends Thread{
 
     private String scramble;
     private Solver solver;
-    private static Solver s;
     private static Notation n = new Notation();
     private int index;
     private int depth;
-    private volatile static boolean found = false;
+    // claimed by the first thread that finds a solution
+    private static final AtomicBoolean found = new AtomicBoolean(false);
+    // counted down by every thread as they exit
+    private static volatile CountDownLatch doneLatch;
     private static String[][] initRotation = {null, {"y"}, {"x"}, {"x","y"}, {"z"}, 
             {"z","y"}};
     private static String[][] initRotationRev = {null, {"y'"}, {"x'"}, {"y'","x'"}, 
@@ -20,7 +23,7 @@ public class SolverThread extends Thread{
     public SolverThread(String scramble, int depth, int index) {
         this.scramble = scramble;
         try {
-            solver = new Solver(false);
+            solver = new Solver(false, true);
             this.index = index;
             this.depth = depth;
             
@@ -29,57 +32,62 @@ public class SolverThread extends Thread{
         }
     }
 
-    
-    
-    @Override
-    public synchronized void run() {
-            String solveInfo = solver.solve(scramble,depth,false);
-            if (solveInfo != null && !Thread.interrupted()) {
+    // resets the state shared by one group of solver threads
+    public static CountDownLatch newRound(int threadCount) {
+        found.set(false);
+        doneLatch = new CountDownLatch(threadCount);
+        return doneLatch;
+    }
 
-                    String []infoArr = solveInfo.split(System.lineSeparator());
-                    infoArr[1] = n.rotateDimension(infoArr[1], initRotationRev[index]);
-                    infoArr[2] = n.rotateDimension(infoArr[2], initRotationRev[index]);
-                    solveInfo = String.join("\n", infoArr);
-                    System.out.println(solveInfo);
-                    throw new RuntimeException();
+    public static boolean solutionFound() {
+        return found.get();
+    }
+
+    @Override
+    public void run() {
+        CountDownLatch latch = doneLatch;
+        try {
+            String solveInfo = solver.solve(scramble,depth,false);
+            // determine which orientation produced the solution
+            if (solveInfo != null && solver.isSolved() 
+                    && found.compareAndSet(false, true)) {
+                System.out.println(unrotate(solveInfo));
             }
+        } finally {
+            if (latch != null) {
+                latch.countDown();
+            }
+        }
+    }
+
+    // rewrites the scramble and the solution back into original orientation
+    private String unrotate(String solveInfo) {
+        String[] infoArr = solveInfo.split(System.lineSeparator());
+        for (int i = 0; i < infoArr.length; i++) {
+            infoArr[i] = unrotateLine(infoArr[i], "Scramble: ");
+            infoArr[i] = unrotateLine(infoArr[i], "Solution: ");
+        }
+        return String.join(System.lineSeparator(), infoArr);
+    }
+
+    private String unrotateLine(String line, String label) {
+        if (!line.startsWith(label)) {
+            return line;
+        }
+        String moves = line.substring(label.length()).trim();
+        return label + n.rotateDimension(moves, initRotationRev[index]);
     }
 
     public static void main(String[] args) {
+        Solver s;
         try {
             s = new Solver(true);
         } catch (IOException e) {
             e.printStackTrace();
+            return;
         }
-        SolverThread [] solvers = new SolverThread[6];
         String scramble = "D L' R2 F2 R2 U2 L2 D R2 U' F2 D' L2 R2 F R' U B' D' R F2";
-        String[] scrambles = new String[6];
-        scrambles[0] = scramble;
-        scrambles[1] = n.rotateDimension(scramble, 'y');
-        
-        scrambles[2] = n.rotateDimension(scramble, 'x');
-        scrambles[3] = n.rotateDimension(scramble, 'x');
-        scrambles[3] = n.rotateDimension(scrambles[3], 'y');
-        
-        scrambles[4] = n.rotateDimension(scramble, 'z');
-        scrambles[5] = n.rotateDimension(scramble, 'z');
-        scrambles[5] = n.rotateDimension(scrambles[5], 'y');
-        for (int i = 0; i < 6; i++) {
-            solvers[i] = new SolverThread(scrambles[i], 20,i);
-        }
-        
-        CountDownLatch latch = new CountDownLatch(1);
-        Thread.UncaughtExceptionHandler h = (thread, exception) -> {
-            for (int i = 0; i < 6; i++) {
-                solvers[i].interrupt();
-            }
-            latch.countDown();
-        };
-        
-        for (int i = 0; i < 6; i++) {
-            solvers[i].setUncaughtExceptionHandler(h);
-            solvers[i].start();
-        }
+        s.solveThreaded(scramble, 20, true);
     }
 
 }
