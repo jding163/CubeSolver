@@ -16,16 +16,6 @@ public class SolverThread extends Thread{
             {"z","y"}};
     private static String[][] initRotationRev = {null, {"y'"}, {"x'"}, {"y'","x'"}, 
             {"z'"}, {"y'","z'"}};
-
-        
-//    static {
-//        try {
-//            s = new Solver(true);
-//            System.out.println("Finished tables");
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        }
-//    }
     
     public SolverThread(String scramble, int depth, int index) {
         this.scramble = scramble;

@@ -3,7 +3,7 @@ set -e
 
 for f in p1Table.txt.gz symTableFlipUDSlice.txt.gz; do
     if [ -f "$f" ]; then
-        gunzip -k "$f"
+        gunzip -kf "$f"
         echo "Decompressed $f"
     else
         echo "Missing $f"

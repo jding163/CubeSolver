@@ -1241,8 +1241,8 @@ public class TableGenerator {
         return table;
     }
 
-    public int[] writeP1Table(String filename) throws IOException {
-        int[] p1Table = genTableP1(12);
+    public int[] writeP1Table(String filename, int depth) throws IOException {
+        int[] p1Table = genTableP1(depth);
 
         BufferedWriter writer = new 
                 BufferedWriter(new FileWriter(filename, false));
@@ -1381,17 +1381,14 @@ public class TableGenerator {
 
     public static void main(String [] args) throws IOException
     {
-        int depth = Integer.parseInt(args[0]);
-        // TableGenerator tg = new TableGenerator();
+        // int depth = Integer.parseInt(args[0]);
+        // depth = Math.min(12, depth);
+        // TableGenerator tg = new TableGenerator(false);
         // long t0 = System.currentTimeMillis();
-        // long tWith = System.currentTimeMillis() - t0;
-
-
-        TableGenerator tg = new TableGenerator(false);
-        long t0 = System.currentTimeMillis();
-        tg.writeP1Table("p1Table.txt");
-        long t1 = System.currentTimeMillis() - t0;
-        System.out.println(t1);
+        // String filename = String.format("p1TableDepth%d.txt",depth);
+        // tg.writeP1Table(filename,depth);
+        // long t1 = System.currentTimeMillis() - t0;
+        // System.out.println(t1);
 
 
     }

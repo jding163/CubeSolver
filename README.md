@@ -29,7 +29,10 @@ The files `p1Table.txt` and `symTableFlipUDSlice.txt` are stored in the reposito
 ./decompress_tables.sh
 ```
 
-This produces the uncompressed `.txt` files that the solver reads at start-up. If you prefer to decompress manually:
+This produces the uncompressed `.txt` files that the solver reads at start-up. 
+If either of those files become corrupted, re-run the script to repair them.
+
+If you prefer to decompress manually:
 
 ```bash
 gunzip -k p1Table.txt.gz symTableFlipUDSlice.txt.gz
@@ -74,9 +77,9 @@ mvn exec:java -Dexec.mainClass="rubik.Solver"
 
 You will be prompted to enter a scramble with Rubik's Cube notation. Then choose:
 
-- `d` — solve within a specified depth (default 20)
+- Press Enter (or `t`) — threaded solve within a specified depth (default 20)
+- `u` — unthreaded solve within a specified depth
 - `o` — find an optimal solution
-- `t` — solve using multiple threads and orientations
 
 Enter `q` at any prompt to quit.
 
@@ -84,7 +87,7 @@ Enter `q` at any prompt to quit.
 
 The default depth is 20 because "God's number" for Rubik's Cube is 20: 
 every scrambled cube can be solved in 20 moves or fewer. That makes 20 
-a safe upper bound. Depth 18 will is sufficient for most scrambles, but 
+a safe upper bound. Depth 18 is sufficient for most scrambles, but 
 exhaustively proving that no shorter solution exists can be extremely 
 time-consuming, so 20 is a good, practical default. 
 
@@ -118,16 +121,6 @@ Run a demo that searches the same scramble in 6 different orientations in parall
 ```bash
 mvn exec:java -Dexec.mainClass="rubik.SolverThread"
 ```
-
-### Generate pruning tables
-
-Generate phase-1 pruning tables to a file:
-
-```bash
-mvn exec:java -Dexec.mainClass="rubik.TableGenerator" -Dexec.args="<depth>"
-```
-
-The depth argument is read but the current implementation writes a fixed table to `p1Table.txt`.
 
 ### Notation helper
 
